@@ -13,7 +13,7 @@ Service Playbooks
 [Playbooks](LINK%20TO%20GITHUB)
 
 
-
+CDO: MySQL Galera: System: Memory Free < {$OS_MEMORY_FREE_PERCENT_CRITICAL}% (Current: {ITEM.LASTVALUE
 About
 -------------
 ----------
