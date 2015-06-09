@@ -14,6 +14,7 @@ Service Playbooks
 
 
 | CDO: MySQL Galera: System: Memory Free < {$OS_MEMORY_FREE_PERCENT_CRITICAL}% (Current: {ITEM.LASTVALUE | |
+|----------------------------|---------------------------------|-------------------------------|---------------------------|
 
 | About Snowplow             | Project & Community              | Setup Guide          | Technical Documentation                  |
 
