@@ -37,6 +37,6 @@ The node had temporarily disconnected or restarted and now is in the processes o
 In most cases a server restart for cloud deployments will fail to boot because of raid and encryption on /data drive. Depending on the shutdown, the node could have also unregistered from chef. 
 
 #Definitions
-**IST - Incremental state transfer -** A node is re-joining the cluster and only needs the data missed while down to resync. This is the prefered method for rejoining. 
+#####IST - Incremental state transfer - A node is re-joining the cluster and only needs the data missed while down to resync. This is the prefered method for rejoining. 
 
 **SST - State snapshot transfer -** A node is re-joining the cluster and requires the full data set to join. In most cases SST is done for a new cluster node or when there was an inconsistency in data and/or mysql crash. In some cases a this can take up to 30 minutes per appx 20GB of database size.
