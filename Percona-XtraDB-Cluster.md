@@ -64,6 +64,21 @@ STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 
 
 #Commands/Steps
+###Check general MySQL health
+
+ - SSH to a/all nodes
+ - sudo to root
+ - Check if mysql is running
+	 - ps -ef | grep mysql
+ - Check processlist
+	 - mysql -e 'show processlist'
+ - Is the node and cluster writable?
+	 - mysql -e 'create database thisisatest1;drop databasethisatest1;'
+	 - See steps for "Unknown command" (TODO)
+ - Check the error log
+	 - vi /var/log/mysql/mysql-error.log
+	 - See steps for "WSREP: BF lock wait long" (TODO)
+
 ###Stop multi-node writing gracefully
 
  - SSH to both load balancers
