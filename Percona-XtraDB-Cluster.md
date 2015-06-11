@@ -7,8 +7,8 @@
 |Warning | [InnoDB uncheckpointed bytes in the last 10m > ###MB on]() | 
 |Warning | [More than 500 threads on]() | 
 |Warning | [Replication conflicts - Wsrep_local_bf_aborts]() | 
-|Warning | Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME} | 
-|Warning | Replication conflicts - Wsrep_local_cert_failures | 
+|Warning | [Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}]() | 
+|Warning | [Replication conflicts - Wsrep_local_cert_failures]() | 
 |Warning | Server {HOSTNAME} is waiting on table locks | 
 |Warning | Load Average >  | 
 |Warning | Memory Free <  | 
@@ -48,15 +48,32 @@ This alert indicates there is a [multi-node writing]() situation. At the moment 
  [Understanding multi-node writing conflicts](https://www.percona.com/blog/2012/11/20/understanding-multi-node-writing-conflict-metrics-in-percona-xtradb-cluster-and-galera/)
 "To be clearer: a transaction was open on this node (not-yet-committed), and a conflicting writeset from some other node that was being applied caused a locking conflict.  Again, first committed (from some other node) wins, so our open transaction is again rolled back.  “bf” stands for brute-force:  any transaction can get aborted by galera any time it is necessary."
 
+STEPS: [Stop multi-node writing gracefully]()
+	 
+	
+###Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}
+No action can or should be taken. 
+
+###Replication conflicts - Wsrep_local_cert_failures
+This alert indicates there is a [multi-node writing]() situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
+
+ [Understanding multi-node writing conflicts](https://www.percona.com/blog/2012/11/20/understanding-multi-node-writing-conflict-metrics-in-percona-xtradb-cluster-and-galera/)
+"To put it another way, some other conflicting write from some other node was committed before we could commit, and so we must abort."
+
+STEPS: [Stop multi-node writing gracefully]()
+
+
+#Commands/Steps
+###Stop multi-node writing gracefully
+
  - SSH to both load balancers
  - SSH to all PXC nodes listed in /etc/haproxy/haproxy.cfg
  - On each PXC node run
 	 - mysql -e "show processlist"
- - If you see more then 5 or 10 connections from app users on atleast two nodes, we need to attempt to move traffic back to one node
- - 
-
-#Commands/Steps
-
+ - If you see more then 5 or 10 connections from app users on at least two nodes, we need to attempt to move traffic back to one node
+ - One each load balancer run the following:
+	 - service haproxy restart
+	 - This will cause connections to be briefly stopped, but it is fine as retries will occur
 
 #Definitions
 #####**IST - Incremental state transfer**
