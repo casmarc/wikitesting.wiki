@@ -39,13 +39,32 @@ In most cases a server restart for cloud deployments will fail to boot because o
 ###InnoDB uncheckpointed bytes in the last 10m > ###MB on
 This alert indicates a busy system is causing MySQL to not write its history back to disk. There is no way to resolve this warning, so other than a ticket no action is needed. 
 
+###More than 500 threads on
+More of an informative alert, then an indicator of an issue. There is no resolution or action to be taken if this alert is raised without any other alerts. It can be an artifact of how connections are made and held to the database as well as a busy system. 
 
+###Replication conflicts - Wsrep_local_bf_aborts
+This alert indicates there is a [multi-node writing]() situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
+
+ [Understanding multi-node writing conflicts](https://www.percona.com/blog/2012/11/20/understanding-multi-node-writing-conflict-metrics-in-percona-xtradb-cluster-and-galera/)
+"To be clearer: a transaction was open on this node (not-yet-committed), and a conflicting writeset from some other node that was being applied caused a locking conflict.  Again, first committed (from some other node) wins, so our open transaction is again rolled back.  “bf” stands for brute-force:  any transaction can get aborted by galera any time it is necessary."
+
+ - SSH to both load balancers
+ - SSH to all PXC nodes listed in /etc/haproxy/haproxy.cfg
+ - On each PXC node run
+	 - mysql -e "show processlist"
+ - If you see more then 5 or 10 connections from app users on atleast two nodes, we need to attempt to move traffic back to one node
+ - 
+
+#Commands/Steps
 
 
 #Definitions
 #####**IST - Incremental state transfer**
 A node is re-joining the cluster and only needs the data missed while down to resync. This is the prefered method for rejoining. 
 
+#####**Multi-node writing**
+Traffic from the load balancer is writing to multiple cluster nodes. This is a very bad situation as it could cause conflicts between local transactions and cluster transactions.
+
 #####**SST - State snapshot transfer -** 
 A node is re-joining the cluster and requires the full data set to join. In most cases SST is done for a new cluster node or when there was an inconsistency in data and/or mysql crash. In some cases a this can take up to 30 minutes per appx 20GB of database size.
-Additional Reading: [https://www.percona.com/doc/percona-xtradb-cluster/5.6/manual/state_snapshot_transfer.html]()
+Additional Reading: [Percona XtraDB Cluster - SST](https://www.percona.com/doc/percona-xtradb-cluster/5.6/manual/state_snapshot_transfer.html)
