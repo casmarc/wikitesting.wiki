@@ -4,11 +4,11 @@
 |NA-Info | Local state changed to - node donor/desynced | 
 |NA-Warning | CDO: MySQL Galera - 2: pt-table-checksum differences found | 
 |Warning | [System: Recently Rebooted](#recently-rebooted) |
-|Warning | [InnoDB uncheckpointed bytes in the last 10m > ###MB on]() | 
-|Warning | [More than 500 threads on]() | 
-|Warning | [Replication conflicts - Wsrep_local_bf_aborts]() | 
-|Warning | [Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}]() | 
-|Warning | [Replication conflicts - Wsrep_local_cert_failures]() | 
+|Warning | [InnoDB uncheckpointed bytes in the last 10m > ###MB on](#innodb-uncheckpointed-bytes-in-the-last-10m--mb-on) | 
+|Warning | [More than 500 threads on](#more-than-500-threads-on) | 
+|Warning | [Replication conflicts - Wsrep_local_bf_aborts](#replication-conflicts---wsrep_local_bf_aborts) | 
+|Warning | [Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}](thread-in-state-copying_to_tmp_table-for-more-than-6min-on-hostname) | 
+|Warning | [Replication conflicts - Wsrep_local_cert_failures](#replication-conflicts---wsrep_local_cert_failures) | 
 |Warning | Server {HOSTNAME} is waiting on table locks | 
 |Warning | Load Average >  | 
 |Warning | Memory Free <  | 
@@ -43,24 +43,24 @@ This alert indicates a busy system is causing MySQL to not write its history bac
 More of an informative alert, then an indicator of an issue. There is no resolution or action to be taken if this alert is raised without any other alerts. It can be an artifact of how connections are made and held to the database as well as a busy system. 
 
 ###Replication conflicts - Wsrep_local_bf_aborts
-This alert indicates there is a [multi-node writing]() situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
+This alert indicates there is a [multi-node writing](#multi-node-writing) situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
 
  [Understanding multi-node writing conflicts](https://www.percona.com/blog/2012/11/20/understanding-multi-node-writing-conflict-metrics-in-percona-xtradb-cluster-and-galera/)
 "To be clearer: a transaction was open on this node (not-yet-committed), and a conflicting writeset from some other node that was being applied caused a locking conflict.  Again, first committed (from some other node) wins, so our open transaction is again rolled back.  “bf” stands for brute-force:  any transaction can get aborted by galera any time it is necessary."
 
-STEPS: [Stop multi-node writing gracefully]()
+STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 	 
 	
 ###Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}
 No action can or should be taken. 
 
 ###Replication conflicts - Wsrep_local_cert_failures
-This alert indicates there is a [multi-node writing]() situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
+This alert indicates there is a [multi-node writing](#multi-node-writing) situation. At the moment there is no easy way to stop multi-node writing. Here is a very brute force method and should only be done is cases where multi-node writing is causing the cluster to lock up or other high level failures.
 
  [Understanding multi-node writing conflicts](https://www.percona.com/blog/2012/11/20/understanding-multi-node-writing-conflict-metrics-in-percona-xtradb-cluster-and-galera/)
 "To put it another way, some other conflicting write from some other node was committed before we could commit, and so we must abort."
 
-STEPS: [Stop multi-node writing gracefully]()
+STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 
 
 #Commands/Steps
