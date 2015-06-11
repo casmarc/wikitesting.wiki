@@ -30,7 +30,7 @@
 ###Local state changed to - node donor/desynced
 No action is needed. This message indicates a backup is in process or the node is syncing another member.
 ###Local state changed to - Joining a cluster
-The node had temporarily disconnected or restarted and now is in the processes of joining the cluster. If this message persists for over 5 minutes then there is more then likely a SST state transfer in progress.
+The node had temporarily disconnected or restarted and now is in the processes of joining the cluster. If this message persists for over 5 minutes then there is more then likely a [SST](#sst---state-snapshot-transfer--) state transfer in progress.
 
 #Warning
 ### Recently Rebooted
