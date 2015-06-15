@@ -74,9 +74,9 @@ No actions can be taken.
 No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148394249d/detail/defect/34720562832)
 
 ###Disk Space: /data <
-Either the data set has grown or writes have increased causing additional bin logs records. 
+Either the data set has grown or writes have increased causing additional bin logs records. If space has ramped up quickly, it is more likely bin logs. 
 
-STEPS: []()
+STEPS: [Recover disk space](#recover-disk-space)
 
 ###Cluster flow control paused over 50% of the time
 The node can not keep up with the amount of write traffic from other cluster nodes, so it is pausing replication. See [Flow control](#flow-control) for more information.
@@ -96,6 +96,10 @@ When ready to clear this alert, a MySQL restart is required
 
 STEPS: [Restart MySQL when other nodes are running](#restart-mysql-service-when-other-nodes-are-running)
 
+###Disk Space: #{DISK} <
+Either the data set has grown or writes have increased causing additional bin logs records. If space has ramped up quickly, it is more likely bin logs. 
+
+STEPS: [Recover disk space](#recover-disk-space)
 
 #Commands/Steps
 ###Check general MySQL health
