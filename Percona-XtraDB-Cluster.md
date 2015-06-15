@@ -12,8 +12,8 @@
 |Warning | [Server {HOSTNAME} is waiting on table locks](#server-hostname-is-waiting-on-table-locks) | 
 |Warning | [Load Average > ##](#load-average-)  | 
 |Warning | [Memory Free < ##](#memory-free-)  | 
-|Warning | [Swap Space Free < ##](#Swap-Space-Free-) | 
-|Warning | Disk Space: /data < ## | 
+|Warning | [Swap Space Free < ##](#swap-Space-Free-) | 
+|Warning | [Disk Space: /data < ##](#disk-space-data-) | 
 |Warning | Cluster flow control paused over 50% of the time | 
 |Critical | Cluster Node not functional | 
 |Critical | Not connected to the cluster | 
@@ -92,7 +92,9 @@ No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148
  - If space issues still exist, contact the service PO about potential space issues
 
 ###Cluster flow control paused over 50% of the time
+The node can not keep up with the amount of write traffic from other cluster nodes, so it is pausing replication. See [Flow control](#flow-control) for more information.
 
+In most cases because of the way zabbix monitoring is setup, it is VERY unlikely to see this message. When flow control is paused, the cluster as a whole locks up and monitoring can't report this trigger. 
 
 #Commands/Steps
 ###Check general MySQL health
