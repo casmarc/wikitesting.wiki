@@ -12,9 +12,8 @@
 |Warning | [Server {HOSTNAME} is waiting on table locks](#server-hostname-is-waiting-on-table-locks) | 
 |Warning | [Load Average > ##](#load-average-)  | 
 |Warning | [Memory Free < ##](#memory-free-)  | 
-|Warning | Swap Space Free < ## | 
+|Warning | [Swap Space Free < ##](#Swap-Space-Free-) | 
 |Warning | Disk Space: /data < ## | 
-|Warning | Cluster replication conflicts - Wsrep_local_bf_aborts | 
 |Warning | Cluster flow control paused over 50% of the time | 
 |Critical | Cluster Node not functional | 
 |Critical | Not connected to the cluster | 
@@ -65,18 +64,40 @@ STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 ###Server {HOSTNAME} is waiting on table locks
 No actions can be or should be taken. Monitor situation, as extended table locks will eventually cause issues. 
 
-###Load Average > ##
-No actions can be taken
+###Load Average >
+No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148394249d/detail/defect/34720562832)
 
-###Memory Free < ##
-No actions can be taken
+###Memory Free <
+No actions can be taken.
 
-###
+###Swap Space Free <
+No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148394249d/detail/defect/34720562832)
+
+###Disk Space: /data <
+
+ - SSH to the node
+ - sudo to root
+ - Show usage
+	 - du -h | grep -E "/lib/mysql$|/log/mysql$"
+ - Take note of usage by ./log/mysql and ./lib/mysql
+ - If a majority of space is taken up from /var/lib/mysql then:
+	 - cd /var/lib/mysql
+	 - Show files that can be cleaned up manually
+		 - find mysql-bin.* -mtime +2 -exec ls {} \;
+	 - Verify the current binlog name is NOT in the above list
+		 - mysql -e "show master status"
+	 - Remove old bin logs
+		 - find mysql-bin.* -mtime +2 -exec rm {} \;
+	 - Repeat the above steps but change the time to +1 if more space is needed
+ - If space issues still exist, contact the service PO about potential space issues
+
+###Cluster flow control paused over 50% of the time
+
 
 #Commands/Steps
 ###Check general MySQL health
 
- - SSH to a/all nodes
+ - SSH to all nodes
  - sudo to root
  - Check if mysql is running
 	 - ps -ef | grep mysql
@@ -101,6 +122,9 @@ No actions can be taken
 	 - This will cause connections to be briefly stopped, but it is fine as retries will occur
 
 #Definitions
+#####**Flow Control**
+Built in functionality to prevent a node from getting to far behind from other nodes. This is a tunable parameter but has pros and cons of allowing too much room to fall behind and not enough. If you don't give enough transactions to fall behind, then the cluster node won't receive any additional writes and will stall the rest of the cluster. If you set the number of transactions too high, you have a potential issue with "dirty" or outdated reads on that node. 
+Additional Reading: [Percona XtraDB Cluster - Flow Control](https://www.percona.com/blog/2013/05/02/galera-flow-control-in-percona-xtradb-cluster-for-mysql/)
 #####**IST - Incremental state transfer**
 A node is re-joining the cluster and only needs the data missed while down to resync. This is the prefered method for rejoining. 
 
