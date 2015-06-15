@@ -62,6 +62,14 @@ This alert indicates there is a [multi-node writing](#multi-node-writing) situat
 
 STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 
+###Server {HOSTNAME} is waiting on table locks
+No actions can be or should be taken. Monitor situation, as extended table locks will eventually cause issues. 
+
+###Load Average >
+No actions can be taken
+
+###Memory Free <
+
 
 #Commands/Steps
 ###Check general MySQL health
