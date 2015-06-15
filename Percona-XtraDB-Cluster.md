@@ -14,7 +14,7 @@
 |Warning | [Memory Free < ##](#memory-free-)  | 
 |Warning | [Swap Space Free < ##](#swap-Space-Free-) | 
 |Warning | [Disk Space: /data < ##](#disk-space-data-) | 
-|Warning | Cluster flow control paused over 50% of the time | 
+|Warning | [Cluster flow control paused over 50% of the time](#cluster-flow-control-paused-over-50-of-the-time) | 
 |Critical | Cluster Node not functional | 
 |Critical | Not connected to the cluster | 
 |Critical | System: Load Average > ## | 
@@ -78,16 +78,16 @@ No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148
  - SSH to the node
  - sudo to root
  - Show usage
-	 - du -h | grep -E "/lib/mysql$|/log/mysql$"
+	 - `du -h | grep -E "/lib/mysql$|/log/mysql$"`
  - Take note of usage by ./log/mysql and ./lib/mysql
  - If a majority of space is taken up from /var/lib/mysql then:
-	 - cd /var/lib/mysql
+	 - `cd /var/lib/mysql`
 	 - Show files that can be cleaned up manually
-		 - find mysql-bin.* -mtime +2 -exec ls {} \;
+		 - `find mysql-bin.* -mtime +2 -exec ls {} \;`
 	 - Verify the current binlog name is NOT in the above list
 		 - mysql -e "show master status"
 	 - Remove old bin logs
-		 - find mysql-bin.* -mtime +2 -exec rm {} \;
+		 - `find mysql-bin.* -mtime +2 -exec rm {} \;`
 	 - Repeat the above steps but change the time to +1 if more space is needed
  - If space issues still exist, contact the service PO about potential space issues
 
@@ -96,20 +96,34 @@ The node can not keep up with the amount of write traffic from other cluster nod
 
 In most cases because of the way zabbix monitoring is setup, it is VERY unlikely to see this message. When flow control is paused, the cluster as a whole locks up and monitoring can't report this trigger. 
 
+#Critical
+###Cluster Node not functional
+
+###System: Load Average >
+No actions can be taken. Monitor zabbix for other alerts
+
+###System: Swap Space Free <
+Swap space has become critically low. It is not required to fix this right away as swap will continue to self manage and keep the services running properly. 
+
+When ready to clear this alert, a MySQL restart is required
+
+
+
+
 #Commands/Steps
 ###Check general MySQL health
 
  - SSH to all nodes
  - sudo to root
  - Check if mysql is running
-	 - ps -ef | grep mysql
+	 - `ps -ef | grep mysql`
  - Check processlist
-	 - mysql -e 'show processlist'
+	 - `mysql -e 'show processlist'`
  - Is the node and cluster writable?
-	 - mysql -e 'create database thisisatest1;drop databasethisatest1;'
+	 - `mysql -e 'create database thisisatest1;drop databasethisatest1;'`
 	 - See steps for "Unknown command" (TODO)
  - Check the error log
-	 - vi /var/log/mysql/mysql-error.log
+	 - `vi /var/log/mysql/mysql-error.log`
 	 - See steps for "WSREP: BF lock wait long" (TODO)
 
 ###Stop multi-node writing gracefully
@@ -117,11 +131,32 @@ In most cases because of the way zabbix monitoring is setup, it is VERY unlikely
  - SSH to both load balancers
  - SSH to all PXC nodes listed in /etc/haproxy/haproxy.cfg
  - On each PXC node run
-	 - mysql -e "show processlist"
+	 - `mysql -e "show processlist"`
  - If you see more then 5 or 10 connections from app users on at least two nodes, we need to attempt to move traffic back to one node
  - One each load balancer run the following:
-	 - service haproxy restart
+	 - `service haproxy restart`
 	 - This will cause connections to be briefly stopped, but it is fine as retries will occur
+
+###Restart MySQL service when other nodes are running
+**ONLY run these steps if there are other functional nodes in the cluster**
+
+ - SSH to node 
+ - sudo to root
+ - Restart MySQL
+	 - `service mysql restart & tail -f /var/log/mysql/mysql-error.log`
+ - Watch the logs and wait for the below message:
+	 - `2015-06-15 18:32:25 3688 [Note] /usr/sbin/mysqld: ready for connections.
+Version: '5.6.22-72.0-56-log'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  Percona XtraDB Cluster (GPL), Release rel72.0, Revision 978, WSREP version 25.8, wsrep_25.8.r4150
+2015-06-15 18:32:25 3688 [Note] WSREP: inited wsrep sidno 2
+2015-06-15 18:32:25 3688 [Note] WSREP: wsrep_notify_cmd is not defined, skipping notification.
+2015-06-15 18:32:25 3688 [Note] WSREP: REPL Protocols: 7 (3, 2)
+2015-06-15 18:32:25 3688 [Note] WSREP: Service thread queue flushed.
+2015-06-15 18:32:25 3688 [Note] WSREP: Assign initial position for certification: 0, protocol version: 3
+2015-06-15 18:32:25 3688 [Note] WSREP: Service thread queue flushed.
+2015-06-15 18:32:25 3688 [Note] WSREP: Synchronized with group, ready for connections
+2015-06-15 18:32:25 3688 [Note] WSREP: wsrep_notify_cmd is not defined, skipping notification.
+2015-06-15 18:32:31 3688 [Warning] Access denied for user 'root'@'localhost' (using password: YES)
+`
 
 #Definitions
 #####**Flow Control**
