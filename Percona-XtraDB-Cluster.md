@@ -17,8 +17,8 @@
 |Warning | [Cluster flow control paused over 50% of the time](#cluster-flow-control-paused-over-50-of-the-time) | 
 |Critical | Cluster Node not functional | 
 |Critical | Not connected to the cluster | 
-|Critical | System: Load Average > ## | 
-|Critical | System: Swap Space Free < ## | 
+|Critical | [System: Load Average > ##](#system-load-average-) | 
+|Critical | [System: Swap Space Free < ##](#system-swap-space-free-) | 
 |Critical | Disk Space: #{DISK} < ## | 
 |Host Down | Host Unresponsive | 
 |Host Down | Process mysqld not running on {HOSTNAME} | 
@@ -74,22 +74,9 @@ No actions can be taken.
 No actions can be taken. See Defect [DE1175](https://rally1.rallydev.com/#/26148394249d/detail/defect/34720562832)
 
 ###Disk Space: /data <
+Either the data set has grown or writes have increased causing additional bin logs records. 
 
- - SSH to the node
- - sudo to root
- - Show usage
-	 - `du -h | grep -E "/lib/mysql$|/log/mysql$"`
- - Take note of usage by ./log/mysql and ./lib/mysql
- - If a majority of space is taken up from /var/lib/mysql then:
-	 - `cd /var/lib/mysql`
-	 - Show files that can be cleaned up manually
-		 - `find mysql-bin.* -mtime +2 -exec ls {} \;`
-	 - Verify the current binlog name is NOT in the above list
-		 - mysql -e "show master status"
-	 - Remove old bin logs
-		 - `find mysql-bin.* -mtime +2 -exec rm {} \;`
-	 - Repeat the above steps but change the time to +1 if more space is needed
- - If space issues still exist, contact the service PO about potential space issues
+STEPS: []()
 
 ###Cluster flow control paused over 50% of the time
 The node can not keep up with the amount of write traffic from other cluster nodes, so it is pausing replication. See [Flow control](#flow-control) for more information.
@@ -107,7 +94,7 @@ Swap space has become critically low. It is not required to fix this right away 
 
 When ready to clear this alert, a MySQL restart is required
 
-
+STEPS: [Restart MySQL when other nodes are running](#restart-mysql-service-when-other-nodes-are-running)
 
 
 #Commands/Steps
@@ -137,6 +124,24 @@ When ready to clear this alert, a MySQL restart is required
 	 - `service haproxy restart`
 	 - This will cause connections to be briefly stopped, but it is fine as retries will occur
 
+###Recover disk space
+ - SSH to the node
+ - sudo to root
+ - Show usage
+	 - `du -h | grep -E "/lib/mysql$|/log/mysql$"`
+ - Take note of usage by ./log/mysql and ./lib/mysql
+ - If a majority of space is taken up from /var/lib/mysql then:
+	 - `cd /var/lib/mysql`
+	 - Show files that can be cleaned up manually
+		 - `find mysql-bin.* -mtime +2 -exec ls {} \;`
+	 - Verify the current binlog name is NOT in the above list
+		 - mysql -e "show master status"
+	 - Remove old bin logs
+		 - `find mysql-bin.* -mtime +2 -exec rm {} \;`
+	 - Repeat the above steps but change the time to +1 if more space is needed
+ - If space issues still exist, contact the service PO about potential space issues
+ 
+
 ###Restart MySQL service when other nodes are running
 **ONLY run these steps if there are other functional nodes in the cluster**
 
@@ -153,10 +158,7 @@ Version: '5.6.22-72.0-56-log'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306
 2015-06-15 18:32:25 3688 [Note] WSREP: Service thread queue flushed.
 2015-06-15 18:32:25 3688 [Note] WSREP: Assign initial position for certification: 0, protocol version: 3
 2015-06-15 18:32:25 3688 [Note] WSREP: Service thread queue flushed.
-2015-06-15 18:32:25 3688 [Note] WSREP: Synchronized with group, ready for connections
-2015-06-15 18:32:25 3688 [Note] WSREP: wsrep_notify_cmd is not defined, skipping notification.
-2015-06-15 18:32:31 3688 [Warning] Access denied for user 'root'@'localhost' (using password: YES)
-`
+2015-06-15 18:32:25 3688 [Note] WSREP: Synchronized with group, ready for connections`
 
 #Definitions
 #####**Flow Control**
