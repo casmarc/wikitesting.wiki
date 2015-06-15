@@ -9,9 +9,9 @@
 |Warning | [Replication conflicts - Wsrep_local_bf_aborts](#replication-conflicts---wsrep_local_bf_aborts) | 
 |Warning | [Thread in state Copying_to_tmp_table for more than 6min on {HOSTNAME}](thread-in-state-copying_to_tmp_table-for-more-than-6min-on-hostname) | 
 |Warning | [Replication conflicts - Wsrep_local_cert_failures](#replication-conflicts---wsrep_local_cert_failures) | 
-|Warning | Server {HOSTNAME} is waiting on table locks | 
-|Warning | Load Average >  | 
-|Warning | Memory Free <  | 
+|Warning | [Server {HOSTNAME} is waiting on table locks](#server-hostname-is-waiting-on-table-locks) | 
+|Warning | [Load Average > ##](#load-average-)  | 
+|Warning | [Memory Free < ##](#memory-free-)  | 
 |Warning | Swap Space Free < ## | 
 |Warning | Disk Space: /data < ## | 
 |Warning | Cluster replication conflicts - Wsrep_local_bf_aborts | 
@@ -65,11 +65,13 @@ STEPS: [Stop multi-node writing gracefully](#stop-multi-node-writing-gracefully)
 ###Server {HOSTNAME} is waiting on table locks
 No actions can be or should be taken. Monitor situation, as extended table locks will eventually cause issues. 
 
-###Load Average >
+###Load Average > ##
 No actions can be taken
 
-###Memory Free <
+###Memory Free < ##
+No actions can be taken
 
+###
 
 #Commands/Steps
 ###Check general MySQL health
