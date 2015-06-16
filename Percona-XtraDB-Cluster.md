@@ -19,7 +19,7 @@
 |Critical | Not connected to the cluster | 
 |Critical | [System: Load Average > ##](#system-load-average-) | 
 |Critical | [System: Swap Space Free < ##](#system-swap-space-free-) | 
-|Critical | Disk Space: #{DISK} < ## | 
+|Critical | [Disk Space: #{DISK} <](#disk-space-disk-) | 
 |Host Down | Host Unresponsive | 
 |Host Down | Process mysqld not running on {HOSTNAME} | 
 |Host Down | Zabbix: Agent Unresponsive | 
