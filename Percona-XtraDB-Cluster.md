@@ -91,7 +91,9 @@ No action should be taken, as the node will either rejoin properly or will be re
 CHECK: [Check node health](#check-general-mysql-health)
 
 ###Not connected to the cluster
+This variable shows if the node is connected to the cluster. If the value is OFF, the node has not yet connected to any of the cluster components. This may be due to misconfiguration.
 
+CHECK: [Check node health](#check-general-mysql-health)
 
 ###System: Load Average >
 No actions can be taken. Monitor zabbix for other alerts
@@ -127,10 +129,16 @@ CHECK: [Check for autoscaling](#check-aws-for-node-autoscaling)
 	 - `mysql -e 'show processlist'`
  - Is the node and cluster writable?
 	 - `mysql -e 'create database thisisatest1;drop databasethisatest1;'`
-	 - See steps for "Unknown command" (TODO)
+	 - See steps for [Unknown command](#unknown-command)
  - Check the error log
 	 - `vi /var/log/mysql/mysql-error.log`
-	 - See steps for "WSREP: BF lock wait long" (TODO)
+	 - See steps for [WSREP: BF lock wait long](#wsrep-bf-lock-wait-long)
+ - Check the WSREP state
+	 - `show status like 'wsrep_local_state_comment'`
+		 - Joining (requesting/receiving State Transfer) - node is joining the cluster
+		 - Donor/Desynced - node is the donor to the node joining the cluster
+		 - Joined - node has joined the cluster
+		 - Synced - node is synced with the cluster
 
 ###Stop multi-node writing gracefully
 
