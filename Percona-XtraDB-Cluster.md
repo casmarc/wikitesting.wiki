@@ -101,6 +101,14 @@ Either the data set has grown or writes have increased causing additional bin lo
 
 STEPS: [Recover disk space](#recover-disk-space)
 
+###Host Unresponsive
+Wait a few minutes for another check. This alert has been known to flap when hitting one failed check. The most common reason is the node is being torn down, purposely or not.
+
+CHECK: [Check node health]()
+CHECK: [Check for autoscaling](#check-aws-for-node-autoscaling)
+
+
+
 #Commands/Steps
 ###Check general MySQL health
 
@@ -163,6 +171,14 @@ Version: '5.6.22-72.0-56-log'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306
 2015-06-15 18:32:25 3688 [Note] WSREP: Assign initial position for certification: 0, protocol version: 3
 2015-06-15 18:32:25 3688 [Note] WSREP: Service thread queue flushed.
 2015-06-15 18:32:25 3688 [Note] WSREP: Synchronized with group, ready for connections`
+
+###Check AWS for node autoscaling
+
+ - Log into the AWS console
+ - Select *Auto Scaling Groups*
+ - Select the cluster name
+ - All scaling events will show in the window
+
 
 #Definitions
 #####**Flow Control**
