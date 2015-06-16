@@ -15,8 +15,8 @@
 |Warning | [Swap Space Free < ##](#swap-Space-Free-) | 
 |Warning | [Disk Space: /data < ##](#disk-space-data-) | 
 |Warning | [Cluster flow control paused over 50% of the time](#cluster-flow-control-paused-over-50-of-the-time) | 
-|Critical | Cluster Node not functional | 
-|Critical | Not connected to the cluster | 
+|Critical | [Cluster Node not functional](#cluster-node-not-functional) | 
+|Critical | [Not connected to the cluster](#not-connected-to-the-cluster) | 
 |Critical | [System: Load Average > ##](#system-load-average-) | 
 |Critical | [System: Swap Space Free < ##](#system-swap-space-free-) | 
 |Critical | [Disk Space: #{DISK} <](#disk-space-disk-) | 
@@ -115,6 +115,10 @@ Wait a few minutes for another check. This alert has been known to flap when hit
 
 CHECK: [Check node health](#check-general-mysql-health)
 CHECK: [Check for autoscaling](#check-aws-for-node-autoscaling)
+
+###Process mysqld not running on {HOSTNAME}
+
+If other cluster nodes are running then 
 
 
 
