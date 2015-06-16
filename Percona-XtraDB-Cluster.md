@@ -20,7 +20,7 @@
 |Critical | [System: Load Average > ##](#system-load-average-) | 
 |Critical | [System: Swap Space Free < ##](#system-swap-space-free-) | 
 |Critical | [Disk Space: #{DISK} <](#disk-space-disk-) | 
-|Host Down | Host Unresponsive | 
+|Host Down | [Host Unresponsive](#host-unresponsive) | 
 |Host Down | Process mysqld not running on {HOSTNAME} | 
 |Host Down | Zabbix: Agent Unresponsive | 
 
@@ -85,6 +85,13 @@ In most cases because of the way zabbix monitoring is setup, it is VERY unlikely
 
 #Critical
 ###Cluster Node not functional
+The node has a non-primary wsrep_cluster status. It has been partitioned from the cluster, will not receive traffic and is waiting to resync with the cluster.
+No action should be taken, as the node will either rejoin properly or will be replaced with a new server.
+
+CHECK: [Check node health](#check-general-mysql-health)
+
+###Not connected to the cluster
+
 
 ###System: Load Average >
 No actions can be taken. Monitor zabbix for other alerts
@@ -104,7 +111,7 @@ STEPS: [Recover disk space](#recover-disk-space)
 ###Host Unresponsive
 Wait a few minutes for another check. This alert has been known to flap when hitting one failed check. The most common reason is the node is being torn down, purposely or not.
 
-CHECK: [Check node health]()
+CHECK: [Check node health](#check-general-mysql-health)
 CHECK: [Check for autoscaling](#check-aws-for-node-autoscaling)
 
 
@@ -178,7 +185,28 @@ Version: '5.6.22-72.0-56-log'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306
  - Select *Auto Scaling Groups*
  - Select the cluster name
  - All scaling events will show in the window
+ - If an autoscale is in process, monitor to see if it's successful
 
+###WSREP: BF lock wait long
+This is a situation where a dead lock exists between a local and cluster transaction. In some cases they can clear on its own, but most will need help.
+
+If the cluster is locked up and WSREP: BF lock wait long is found in the error logs:
+
+ - SSH to all nodes in the cluster
+ - Try to connect
+	 - `mysql`
+ - `pkill -9 mysql`
+ - If the other nodes were locked up, then should release after killing this cluster node
+ - Restart mysql on the instance
+	 - Steps: [Restart MySQL when other nodes are running](#restart-mysql-service-when-other-nodes-are-running)
+ - In some rare cases, the node could have been fully corrupt and will cause a [SST](#sst---state-snapshot-transfer--) 
+
+###Unknown command
+If receiving this error, more than likely wsrep_ready is OFF and commands are being denied due to the node being in an inconsistent state. This error shows up when the cluster is partitioned and has no other nodes to communicate with, either because they are all crashed or network issues. 
+
+**IF this is the last node running** then manually set the node to primary
+
+`mysql -e "SET GLOBAL wsrep_provider_options='pc.bootstrap=true';"`
 
 #Definitions
 #####**Flow Control**
